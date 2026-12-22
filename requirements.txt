@@ -4,6 +4,7 @@ beir==2.2.0
 fastapi==0.168.4
 httpx==0.29.0
 ipykernel==7.4.0
+matplotlib==3.11.2
 nltk==3.10.4
 notebook==7.7.0
 numpy==2.5.5

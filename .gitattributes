@@ -14,4 +14,5 @@ Dockerfile text eol=lf
 *.npy binary
 *.docx binary
 *.png binary
+*.pdf binary
 *.woff2 binary

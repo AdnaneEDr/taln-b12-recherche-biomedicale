@@ -6,9 +6,9 @@ Un documentaliste pose une question en anglais, technique ou en langage courant.
 
 Outil documentaire : il ne donne pas de conseil médical.
 
-![Schéma du pipeline de la partie 2](figures/schema_pipeline.png)
+![Schéma du système final : BM25 + PRF et BGE + Rocchio, puis fusion avec alpha = 0,8](figures/schema_systeme_final.png)
 
-Chaîne de la partie 2. Le système final (partie 3) remplace MiniLM par BGE avec Rocchio, enrichit BM25 par PRF et se passe de reclassement.
+Système final (partie 3). Le schéma de la partie 2, avec MiniLM et reranking, est dans [`figures/schema_pipeline.png`](figures/schema_pipeline.png).
 
 Dépôt GitHub : https://github.com/AdnaneEDr/taln-b12-recherche-biomedicale
 
@@ -34,7 +34,7 @@ Les autres captures, dont la version mobile, sont dans [`captures/`](captures/).
 
 ## Lancer avec Docker
 
-Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) démarré, une connexion internet au premier lancement et 6 Go libres. Espace mesuré : 4,5 Go au total, dont 2,6 Go pour l'image et 0,4 Go pour les données et les modèles ; le reste est le cache de construction de Docker.
+Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) démarré, une connexion internet au premier lancement et 6 Go libres. Espace mesuré : 4,5 Go au total, dont 2,7 Go pour l'image et 0,4 Go pour les données et les modèles ; le reste est le cache de construction de Docker.
 
 Depuis le dossier du projet :
 
@@ -115,12 +115,13 @@ Tests : `pytest`.
 | `B12_partie3.ipynb` | PRF, BGE, Rocchio, système final |
 | `B12_partie4.ipynb` | Choix A/B sur dev, tests statistiques, reranking sur dev, latence |
 | `src/recherche.py` | Code commun aux expériences de la partie 4 et à l'interface |
+| `src/figures.py` | Graphiques des notebooks et schémas. Tout régénérer : `python -m src.figures` |
 | `app/` | Interface web : `main.py` (FastAPI) et `static/` |
 | `tests/` | Tests automatiques |
 | `paraphrases.csv` | 28 requêtes techniques et leur paraphrase |
-| `resultats_*.csv` | Résultats enregistrés, lus par l'interface |
+| `resultats_*.csv` | Résultats enregistrés, lus par l'interface et les graphiques |
 | `embeddings_*.npy`, `embeddings_*.json` | Embeddings des documents et leur empreinte (modèle, corpus) |
-| `figures/` | Schéma du pipeline |
+| `figures/` | Graphiques des quatre notebooks et schémas (système final, architecture, partie 2), en PNG et en PDF |
 | `captures/` | Captures d'écran de l'interface, ordinateur et mobile |
 | `Dockerfile`, `compose.yaml`, `docker/demarrer.py` | Version Docker de l'interface |
 | `setup_b12.py` | Téléchargement des données et des modèles |
@@ -140,6 +141,14 @@ nDCG@10 et Recall@100 sur les 323 requêtes de test, latence médiane par requê
 | Hybride partie 2 | 0,3521 | 0,3261 | 9,1 ms | 0,4306 | 0,1709 |
 | Hybride partie 2 + reranking | 0,3545 | 0,3261 | 3 650 ms | 0,4223 | 0,1799 |
 | **Hybride partie 3 (système final)** | 0,3719 | 0,3310 | 39 ms | 0,4416 | 0,2043 |
+
+![nDCG@10 et Recall@100 des neuf méthodes sur test](figures/partie3_comparaison_methodes.png)
+
+![nDCG@10 selon la latence médiane, échelle logarithmique](figures/partie4_qualite_latence.png)
+
+Avec le système final, le score baisse pour 21 des 28 paraphrases, reste stable pour 2 et monte pour 5 :
+
+![nDCG@10 des 28 requêtes avant et après paraphrase](figures/partie4_paraphrases.png)
 
 Tests de permutation appariés sur le nDCG@10 par requête, correction de Holm :
 
