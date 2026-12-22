@@ -12,6 +12,26 @@ Chaîne de la partie 2. Le système final (partie 3) remplace MiniLM par BGE ave
 
 Dépôt GitHub : https://github.com/AdnaneEDr/taln-b12-recherche-biomedicale
 
+## Aperçu de l'interface
+
+![Page d'accueil : champ de recherche, exemples de requêtes et trois chiffres clés](captures/01_accueil.png)
+
+*Accueil : une requête en anglais, des exemples et le choix de la méthode.*
+
+![Résultats de la requête « BPH » avec le système final : trois premiers documents, tous pertinents, et leurs scores](captures/02_recherche_bph.png)
+
+*Recherche : « BPH » avec le système final. Les mots de la requête sont surlignés et les documents jugés pertinents sont signalés.*
+
+![Comparaison de BM25 (B) et du système final sur la requête « BPH » : huit documents en commun](captures/06_comparaison.png)
+
+*Comparaison : deux méthodes côte à côte, avec les documents en commun.*
+
+![Page des résultats : nDCG@10 de 0,3719 pour le système final et graphiques nDCG@10 et Recall@100 des neuf méthodes](captures/08_resultats_scores.png)
+
+*Résultats : score principal et graphiques des neuf méthodes sur le jeu de test.*
+
+Les autres captures, dont la version mobile, sont dans [`captures/`](captures/).
+
 ## Lancer avec Docker
 
 Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) démarré, une connexion internet au premier lancement et 6 Go libres. Espace mesuré : 4,5 Go au total, dont 2,6 Go pour l'image et 0,4 Go pour les données et les modèles ; le reste est le cache de construction de Docker.
@@ -101,6 +121,7 @@ Tests : `pytest`.
 | `resultats_*.csv` | Résultats enregistrés, lus par l'interface |
 | `embeddings_*.npy`, `embeddings_*.json` | Embeddings des documents et leur empreinte (modèle, corpus) |
 | `figures/` | Schéma du pipeline |
+| `captures/` | Captures d'écran de l'interface, ordinateur et mobile |
 | `Dockerfile`, `compose.yaml`, `docker/demarrer.py` | Version Docker de l'interface |
 | `setup_b12.py` | Téléchargement des données et des modèles |
 
