@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFCorpus · Recherche de documents biomédicaux</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="/static/fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-vue="recherche">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<svg width="0" height="0" class="reserve" aria-hidden="true">
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-hausse" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-baisse" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-stable" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+  <symbol id="i-oui" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-non" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 5v9M12 18.5v.5"/></symbol>
+  <symbol id="dessin-vide" viewBox="0 0 220 200">
+    <circle cx="120" cy="100" r="94" fill="#BAE6FD"/>
+    <g transform="rotate(-12 100 100)"><rect x="52" y="42" width="92" height="120" rx="10" fill="#38BDF8"/></g>
+    <g transform="rotate(7 130 104)"><rect x="82" y="40" width="96" height="126" rx="10" fill="#fff"/><rect x="96" y="58" width="56" height="9" rx="4.5" fill="#0B1F4B"/><rect x="96" y="78" width="68" height="6" rx="3" fill="#BFDBFE"/><rect x="96" y="92" width="68" height="6" rx="3" fill="#BFDBFE"/><rect x="96" y="106" width="44" height="6" rx="3" fill="#BFDBFE"/></g>
+    <circle cx="164" cy="146" r="24" fill="#A3E635" stroke="#0B1F4B" stroke-width="8"/><path d="m182 164 20 20" stroke="#0B1F4B" stroke-width="10" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="bandeau">
+  <div class="decor" aria-hidden="true">
+    <svg class="illustration" viewBox="0 0 620 500">
+      <circle cx="430" cy="250" r="250" fill="#10B981"/><circle cx="560" cy="430" r="150" fill="#A3E635"/>
+      <g transform="rotate(-14 330 250)"><rect x="230" y="130" width="190" height="250" rx="14" fill="#38BDF8"/></g>
+      <g transform="rotate(-3 380 260)"><rect x="280" y="125" width="190" height="250" rx="14" fill="#BAE6FD"/></g>
+      <g transform="rotate(9 430 270)"><rect x="330" y="120" width="196" height="258" rx="14" fill="#fff"/><rect x="354" y="148" width="120" height="16" rx="8" fill="#0B1F4B"/><rect x="354" y="184" width="148" height="9" rx="4" fill="#BFDBFE"/><rect x="354" y="206" width="148" height="9" rx="4" fill="#BFDBFE"/><rect x="354" y="228" width="60" height="9" rx="4" fill="#A3E635"/><rect x="420" y="228" width="82" height="9" rx="4" fill="#BFDBFE"/><rect x="354" y="250" width="148" height="9" rx="4" fill="#BFDBFE"/><rect x="354" y="272" width="100" height="9" rx="4" fill="#BFDBFE"/><rect x="354" y="326" width="78" height="28" rx="14" fill="#10B981"/></g>
+    </svg>
+  </div>
+
+  <header class="tete">
+    <a class="marque" href="#/recherche" aria-label="NFCorpus, accueil">NFCorpus</a>
+    <p class="mention">Outil documentaire, sans conseil médical</p>
+    <nav aria-label="Vues">
+      <a href="#/recherche" data-vue="recherche">Recherche</a>
+      <a href="#/comparaison" data-vue="comparaison">Comparaison</a>
+      <a href="#/resultats" data-vue="resultats">Résultats</a>
+      <a href="#/paraphrases" data-vue="paraphrases">Paraphrases</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="hero-recherche" aria-labelledby="h-recherche">
+    <h1 id="h-recherche" tabindex="-1">Une seule recherche</h1>
+    <form id="form-recherche" novalidate>
+      <div class="barre-recherche">
+        <label class="cache" for="q">Requête en anglais</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Votre requête en anglais" aria-describedby="q-erreur">
+        <button type="submit" class="bouton"><span>Rechercher</span><svg class="icone" aria-hidden="true"><use href="#i-loupe"/></svg></button>
+      </div>
+      <div id="q-erreur" class="alerte" role="alert"></div>
+      <div class="pastilles">
+        <ul id="exemples" aria-label="Exemples de requêtes"></ul>
+        <div id="choix-m"></div>
+        <label class="pastille select"><span class="cache">Nombre de résultats</span>
+          <select id="k"><option value="5">5 résultats</option><option value="10" selected>10 résultats</option><option value="20">20 résultats</option><option value="50">50 résultats</option></select>
+          <svg class="icone" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+      </div>
+    </form>
+  </section>
+
+  <section class="hero" id="hero-comparaison" aria-labelledby="h-comparaison" hidden>
+    <h1 id="h-comparaison" tabindex="-1">Deux méthodes, face à face</h1>
+    <form id="form-comparaison" novalidate>
+      <div class="barre-recherche">
+        <label class="cache" for="cq1" id="cq1-nom">Requête en anglais</label>
+        <input id="cq1" type="search" autocomplete="off" spellcheck="false" placeholder="Votre requête en anglais" aria-describedby="cq-erreur">
+        <div id="bloc-cq2" hidden>
+          <label class="cache" for="cq2">Requête de droite</label>
+          <input id="cq2" type="search" autocomplete="off" spellcheck="false" placeholder="Requête de droite" aria-describedby="cq-erreur">
+        </div>
+        <button type="submit" class="bouton"><span>Comparer</span><svg class="icone" aria-hidden="true"><use href="#i-loupe"/></svg></button>
+      </div>
+      <div id="cq-erreur" class="alerte" role="alert"></div>
+      <div class="pastilles">
+        <div id="choix-m1"></div>
+        <div id="choix-m2"></div>
+        <label class="pastille bascule"><input type="checkbox" id="deux"> Deux requêtes différentes</label>
+      </div>
+    </form>
+  </section>
+
+  <section class="hero" id="hero-resultats" aria-labelledby="h-resultats" hidden>
+    <h1 id="h-resultats" tabindex="-1">Résultats de l’évaluation</h1>
+    <p class="geant" id="geant">&nbsp;</p>
+    <p class="chapeau" id="geant-note">&nbsp;</p>
+  </section>
+
+  <section class="hero" id="hero-paraphrases" aria-labelledby="h-paraphrases" hidden>
+    <h1 id="h-paraphrases" tabindex="-1">Du terme technique au langage courant</h1>
+    <p class="chapeau" id="para-note">Des requêtes techniques réécrites en mots simples, évaluées avec les mêmes jugements de pertinence.</p>
+    <div class="pastilles"><div id="choix-mp"></div></div>
+  </section>
+</div>
+
+<main id="contenu">
+  <p id="annonce" class="cache" role="status"></p>
+  <div id="panne"></div>
+
+  <section id="vue-recherche" aria-label="Recherche" hidden>
+    <div id="accueil">
+      <div id="chiffres" class="chiffres"></div>
+      <h2>Le parcours d’une requête</h2>
+      <div class="parcours">
+        <div class="etape e-requete"><strong>Requête</strong><span>Un terme technique ou des mots courants</span></div>
+        <svg class="lien-h" viewBox="0 0 72 260" aria-hidden="true"><path d="M2 130h20q14 0 14-14V80q0-14 14-14h16M2 130h20q14 0 14 14v36q0 14 14 14h16M57 57l9 9-9 9M57 185l9 9-9 9"/></svg>
+        <svg class="lien-v" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 4v30M4 26l8 8 8-8"/></svg>
+        <div class="voies">
+          <div class="etape e-mots"><strong>Mots exacts</strong><span>BM25 cherche les mots de la requête</span></div>
+          <div class="etape e-sens"><strong>Sens du texte</strong><span>BGE rapproche les textes de même sens</span></div>
+        </div>
+        <svg class="lien-h" viewBox="0 0 72 260" aria-hidden="true"><path d="M4 66h18q14 0 14 14v36q0 14 14 14h16M4 194h18q14 0 14-14v-36q0-14 14-14M57 121l9 9-9 9"/></svg>
+        <svg class="lien-v" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 4v30M4 26l8 8 8-8"/></svg>
+        <div class="etape e-fusion"><strong>Fusion</strong><span>Les deux scores sont combinés</span></div>
+        <svg class="lien-h court" viewBox="0 0 48 260" aria-hidden="true"><path d="M4 130h38M33 121l9 9-9 9"/></svg>
+        <svg class="lien-v" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 4v30M4 26l8 8 8-8"/></svg>
+        <div class="etape e-classement"><strong>Classement</strong><ol aria-hidden="true"><li></li><li></li><li></li></ol><span>Les documents les plus proches d’abord</span></div>
+      </div>
+    </div>
+    <div id="grille" class="grille" hidden>
+      <div id="sortie-recherche"></div>
+      <aside id="panneau" class="panneau" aria-label="Qualité du système final" hidden></aside>
+    </div>
+  </section>
+
+  <section id="vue-comparaison" aria-label="Comparaison" hidden><div id="sortie-comparaison"></div></section>
+  <section id="vue-resultats" aria-label="Résultats" hidden><div id="sortie-resultats"></div></section>
+  <section id="vue-paraphrases" aria-label="Paraphrases" hidden><div id="sortie-paraphrases"></div></section>
+</main>
+
+<footer>Projet TALN B12, équipe 12. Données : NFCorpus (Boteva et al., 2016), version BEIR.</footer>
+<div id="bulle" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

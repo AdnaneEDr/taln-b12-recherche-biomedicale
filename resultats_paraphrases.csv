@@ -1,0 +1,6 @@
+Méthode,nDCG@10 original,nDCG@10 paraphrase,Écart
+BM25 (A),0.4056,0.0795,-0.3261
+"BM25 (B, racinisation)",0.4018,0.1076,-0.2942
+Dense (MiniLM),0.3771,0.1986,-0.1785
+Hybride (alpha=0.7),0.4306,0.1709,-0.2597
+Hybride + reranking,0.4223,0.1799,-0.2424

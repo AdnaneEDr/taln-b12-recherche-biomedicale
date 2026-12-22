@@ -1,0 +1,15 @@
+# Environnement et caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Modèles et données (téléchargés par setup_b12.py)
+models/
+*.safetensors
+datasets/
+
+# Document de travail, non rendu
+Compte_Rendu_B12_Equipe12.docx
+
+Rapport_final_B12_Equipe12.docx

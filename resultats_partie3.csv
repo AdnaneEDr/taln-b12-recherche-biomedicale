@@ -1,0 +1,8 @@
+Méthode,Test nDCG@10,Test Recall@100,Latence (ms),Para. original,Para. courant,Perte (%)
+BM25 (B),0.3158,0.2402,2.0,0.4018,0.1076,-73.2
+BM25 (B) + PRF,0.3252,0.2949,19.4,0.414,0.1052,-74.6
+Dense MiniLM,0.316,0.3115,7.4,0.3771,0.1986,-47.3
+Dense BGE,0.3438,0.3111,13.3,0.3973,0.1987,-50.0
+Dense BGE + Rocchio,0.3474,0.3159,14.3,0.4084,0.1907,-53.3
+"Hybride partie 2 (MiniLM, a=0.7)",0.3521,0.3261,10.9,0.4306,0.1709,-60.3
+"Hybride partie 3 ('BGE', True, True), a=0.8",0.3719,0.331,38.9,0.4416,0.2043,-53.7

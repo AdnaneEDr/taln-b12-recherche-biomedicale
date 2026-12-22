@@ -1,0 +1,4 @@
+Comparaison,Jeu,Requêtes,Différence,IC95 bas,IC95 haut,p,p (Holm),Significatif
+Système final / BM25 (B),test,323,0.0561,0.0399,0.073,0.0001,0.0003,oui
+Système final / Hybride partie 2,test,323,0.0198,0.0078,0.0321,0.0021,0.0042,oui
+Système final / Dense MiniLM,paraphrases,28,0.0058,-0.0416,0.053,0.815,0.815,non

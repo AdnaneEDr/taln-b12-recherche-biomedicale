@@ -1,0 +1,7 @@
+cas,original,paraphrase,avant,après,écart
+baisse,IGF-1,protein similar to insulin that helps the body grow,1.0,0.142,-0.858
+baisse,norovirus,stomach flu,0.7654,0.0,-0.7654
+stable,Mevacor,cholesterol lowering pills,0.0,0.0,0.0
+stable,BRCA genes,inherited breast cancer genes,0.0,0.0,0.0
+hausse,Fosamax,pills for weak bones,0.0,0.3024,0.3024
+hausse,lyme disease,illness from tick bites,0.0875,0.4104,0.3229

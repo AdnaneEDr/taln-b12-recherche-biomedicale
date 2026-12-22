@@ -1,0 +1,12 @@
+Élément,Valeur
+Processeur,13th Gen Intel(R) Core(TM) i7-13620H
+Cœurs logiques,16
+Mémoire,7.6 Gio visibles par le système
+Système,Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+Calcul,"CPU, 8 threads PyTorch"
+Python,3.12.3
+torch,2.16.0+cpu
+sentence-transformers,6.3.0
+transformers,5.27.1
+numpy,2.5.5
+rank_bm25,0.2.2

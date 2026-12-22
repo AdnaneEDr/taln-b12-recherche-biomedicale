@@ -1,0 +1,10 @@
+Méthode,Médiane (ms),P95 (ms),Requêtes,Passages,Jeu
+BM25 (A),1.5,5.0,50,3,test
+BM25 (B),1.4,3.7,50,3,test
+BM25 (B) + PRF,15.2,25.0,50,3,test
+Dense MiniLM,7.5,9.1,50,3,test
+Dense BGE,13.7,16.2,50,3,test
+Dense BGE + Rocchio,13.9,15.7,50,3,test
+Hybride partie 2,9.1,14.0,50,3,test
+Hybride partie 2 + reranking,3649.6,3984.3,10,1,test
+Hybride partie 3,39.4,44.0,50,3,test

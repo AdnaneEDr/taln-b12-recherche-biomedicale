@@ -1,0 +1,10 @@
+Méthode,nDCG@10,Recall@10,Recall@100
+BM25 (A),0.2988,0.1412,0.2267
+BM25 (B),0.3158,0.1439,0.2402
+BM25 (B) + PRF,0.3252,0.1531,0.2949
+Dense MiniLM,0.316,0.155,0.3115
+Dense BGE,0.3438,0.162,0.3111
+Dense BGE + Rocchio,0.3474,0.164,0.3159
+Hybride partie 2,0.3521,0.1673,0.3261
+Hybride partie 2 + reranking,0.3545,0.1666,0.3261
+Hybride partie 3,0.3719,0.1768,0.331

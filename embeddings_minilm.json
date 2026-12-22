@@ -1,0 +1,5 @@
+{
+  "modele": "sentence-transformers/all-MiniLM-L6-v2",
+  "documents": 3633,
+  "empreinte": "c3b2133054dab8a57259fe2e6bd4ed37e00570ee299000e88a44d30877c0ac3b"
+}

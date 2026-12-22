@@ -1,0 +1,15 @@
+# Tout est exclu, sauf ce qui sert à l'interface et aux tests
+*
+!requirements.txt
+!setup_b12.py
+!pytest.ini
+!paraphrases.csv
+!resultats_*.csv
+!embeddings_*.npy
+!embeddings_*.json
+!src
+!app
+!tests
+!docker
+**/__pycache__
+**/.pytest_cache

@@ -1,0 +1,24 @@
+name: b12-equipe12
+
+services:
+  interface:
+    build: .
+    image: b12-equipe12
+    init: true
+    ports:
+      # Accessible depuis cette machine seulement. Autre port : variable B12_PORT
+      - "127.0.0.1:${B12_PORT:-8000}:8000"
+    environment:
+      B12_PORT: "${B12_PORT:-8000}"
+    volumes:
+      - donnees:/donnees
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/config', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # Premier lancement : téléchargement des données et des modèles
+      start_period: 60m
+
+volumes:
+  donnees:

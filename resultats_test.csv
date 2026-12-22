@@ -1,0 +1,6 @@
+,nDCG@10,Recall@10,Recall@100,Latence (ms/requête)
+BM25 (A),0.2988,0.1412,0.2267,1.6
+"BM25 (B, racinisation)",0.3158,0.1439,0.2402,1.5
+Dense (MiniLM),0.316,0.155,0.3115,7.5
+Hybride (alpha=0.7),0.3521,0.1673,0.3261,9.6
+Hybride + reranking,0.3545,0.1666,0.3261,3961.4

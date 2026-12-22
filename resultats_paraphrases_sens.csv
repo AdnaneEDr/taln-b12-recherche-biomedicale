@@ -1,0 +1,10 @@
+Méthode,Original,Paraphrase,Baisse,Stable,Hausse
+BM25 (A),0.4056,0.0795,20,4,4
+BM25 (B),0.4018,0.1076,19,4,5
+BM25 (B) + PRF,0.414,0.1052,19,4,5
+Dense MiniLM,0.3771,0.1986,16,3,9
+Dense BGE,0.3973,0.1987,18,3,7
+Dense BGE + Rocchio,0.4084,0.1907,19,3,6
+Hybride partie 2,0.4306,0.1709,21,2,5
+Hybride partie 2 + reranking,0.4223,0.1799,20,1,7
+Hybride partie 3,0.4416,0.2043,21,2,5
