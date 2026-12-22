@@ -1,0 +1,4 @@
+Partition,Requêtes,Jugements
+train,2590,110575
+dev,324,11385
+test,323,12334

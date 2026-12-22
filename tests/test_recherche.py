@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
+from src import corpus
 from src import recherche as r
 
 
@@ -114,6 +115,34 @@ def test_resultats_viennent_des_csv(client):
     rep = client.get("/api/resultats").json()
     assert [s["Méthode"] for s in rep["synthese"]] == r.METHODES
     assert rep["synthese"] == main.lire_csv("resultats_synthese.csv")
+
+
+def test_graphiques_viennent_des_csv(client):
+    d = client.get("/api/graphiques").json()
+    assert len(d["alpha"]) == 11 and len(d["longueur"]) == len(d["effectifs"]) == 4
+    choisi = next(l for l in d["alpha"] if l["alpha"] == d["retenus"]["alpha"])
+    assert choisi["nDCG@10"] == max(l["nDCG@10"] for l in d["alpha"])
+    assert [l["Méthode"] for l in d["pretraitement"]] == ["BM25 (A)", "BM25 (B)"]
+    assert d["reranking"][0]["Méthode"] == r.SYSTEME_FINAL
+    # Les deux sources donnent les mêmes groupes, et chaque requête de test est comptée une fois
+    assert [l["Longueur"] for l in d["longueur"]] == [l["Longueur"] for l in d["effectifs"]]
+    assert sum(l["Requêtes"] for l in d["effectifs"]) == next(l["Requêtes"] for l in d["partitions"] if l["Partition"] == "test")
+
+
+def test_csv_du_corpus_a_jour(client):
+    d = client.get("/api/graphiques").json()
+    attendus = corpus.tableaux()
+    for cle, nom in [("documents", "longueurs"), ("resume", "resume"), ("partitions", "partitions"), ("effectifs", "requetes")]:
+        entete, *lignes = attendus[f"resultats_corpus_{nom}.csv"]
+        assert d[cle] == [dict(zip(entete, l)) for l in lignes]
+    assert sum(l["Documents"] for l in d["documents"]) == len(r.load_corpus())
+
+
+def test_graphiques_csv_absent(client, monkeypatch):
+    lire = main.lire_csv
+    monkeypatch.setattr(main, "lire_csv", lambda nom: lire("absent.csv" if "alpha" in nom else nom))
+    rep = client.get("/api/graphiques")
+    assert rep.status_code == 503 and "absent.csv" in rep.json()["erreur"]
 
 
 def test_paraphrases(client):

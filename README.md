@@ -18,19 +18,19 @@ Dépôt GitHub : https://github.com/AdnaneEDr/taln-b12-recherche-biomedicale
 
 *Accueil : une requête en anglais, des exemples et le choix de la méthode.*
 
-![Résultats de la requête « BPH » avec le système final : trois premiers documents, tous pertinents, et leurs scores](captures/02_recherche_bph.png)
+![Résultats de la requête « BPH » avec le système final : trois premiers documents, tous pertinents, et leurs scores](captures/03_recherche_bph.png)
 
 *Recherche : « BPH » avec le système final. Les mots de la requête sont surlignés et les documents jugés pertinents sont signalés.*
 
-![Comparaison de BM25 (B) et du système final sur la requête « BPH » : huit documents en commun](captures/06_comparaison.png)
+![Comparaison de BM25 (B) et du système final sur la requête « BPH » : huit documents en commun](captures/10_comparaison.png)
 
 *Comparaison : deux méthodes côte à côte, avec les documents en commun.*
 
-![Page des résultats : nDCG@10 de 0,3719 pour le système final et graphiques nDCG@10 et Recall@100 des neuf méthodes](captures/08_resultats_scores.png)
+![Section Qualité des résultats : menu des cinq sections, graphiques nDCG@10 et Recall@100 des neuf méthodes, puis nDCG@10 selon la longueur de la requête](captures/12_resultats_qualite.png)
 
-*Résultats : score principal et graphiques des neuf méthodes sur le jeu de test.*
+*Résultats : section Qualité, sur le jeu de test. Les quatre autres sections sont Réglages, Vitesse, Tests et Corpus.*
 
-Les autres captures, dont la version mobile, sont dans [`captures/`](captures/).
+Les autres captures, dont la version mobile, le lancement avec Docker et les tests, sont dans [`captures/`](captures/).
 
 ## Lancer avec Docker
 
@@ -96,7 +96,7 @@ uvicorn app.main:app
 
 Ouvrir ensuite http://127.0.0.1:8000. Les embeddings des documents sont fournis avec le projet. Ils sont recalculés seulement si le modèle ou le corpus change, ce qui prend plusieurs minutes. Une fois les modèles téléchargés, l'interface fonctionne sans connexion.
 
-Quatre vues : recherche, comparaison de deux méthodes, résultats, paraphrases.
+Quatre vues : recherche, comparaison de deux méthodes, résultats (qualité, réglages, vitesse, tests, corpus), paraphrases. Les graphiques sont dessinés en SVG à partir des CSV. Chaque section a son adresse, par exemple http://127.0.0.1:8000/#/resultats?section=vitesse.
 
 ## Ordre des notebooks
 
@@ -116,13 +116,14 @@ Tests : `pytest`.
 | `B12_partie4.ipynb` | Choix A/B sur dev, tests statistiques, reranking sur dev, latence |
 | `src/recherche.py` | Code commun aux expériences de la partie 4 et à l'interface |
 | `src/figures.py` | Graphiques des notebooks et schémas. Tout régénérer : `python -m src.figures` |
-| `app/` | Interface web : `main.py` (FastAPI) et `static/` |
+| `src/corpus.py` | Taille du corpus et des partitions, écrite dans `resultats_corpus_*.csv` : `python -m src.corpus` |
+| `app/` | Interface web : `main.py` (FastAPI) et `static/` (page, styles, `app.js`, graphiques SVG dans `graphiques.js`) |
 | `tests/` | Tests automatiques |
 | `paraphrases.csv` | 28 requêtes techniques et leur paraphrase |
 | `resultats_*.csv` | Résultats enregistrés, lus par l'interface et les graphiques |
 | `embeddings_*.npy`, `embeddings_*.json` | Embeddings des documents et leur empreinte (modèle, corpus) |
 | `figures/` | Graphiques des quatre notebooks et schémas (système final, architecture, partie 2), en PNG et en PDF |
-| `captures/` | Captures d'écran de l'interface, ordinateur et mobile |
+| `captures/` | 26 captures d'écran : 20 de l'interface sur ordinateur, 4 sur mobile, 2 du terminal (Docker et tests) |
 | `Dockerfile`, `compose.yaml`, `docker/demarrer.py` | Version Docker de l'interface |
 | `setup_b12.py` | Téléchargement des données et des modèles |
 

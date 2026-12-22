@@ -397,16 +397,7 @@ async function vueComparaison(p) {
 
 // --- Résultats --------------------------------------------------------------------------
 function info(texte) {
-  const bulle = $("bulle");
-  return {
-    onpointermove: (e) => {
-      bulle.textContent = texte;
-      bulle.hidden = false;
-      bulle.style.left = `${Math.max(8, Math.min(e.clientX + 14, innerWidth - bulle.offsetWidth - 8))}px`;
-      bulle.style.top = `${Math.min(e.clientY + 16, innerHeight - bulle.offsetHeight - 8)}px`;
-    },
-    onpointerleave: () => { bulle.hidden = true; },
-  };
+  return { onpointermove: (e) => placerBulle(texte, e.clientX, e.clientY), onpointerleave: cacherBulle };
 }
 const ligneGraphique = (m, ...piste) => el("div", { class: `ligne ${famille(m)}${m === config.defaut ? " choisi" : ""}` }, el("span", {}, m), ...piste);
 
@@ -471,24 +462,60 @@ function legende() {
   return el("ul", { class: "legende", "aria-label": "Couleurs des méthodes" }, exemples.map(([nom, m]) => el("li", {}, jeton(m), nom)));
 }
 
-async function vueResultats() {
+let graphiquesLus = null;
+function donneesGraphiques() {
+  graphiquesLus ??= appeler("/api/graphiques").catch((e) => { graphiquesLus = null; throw e; });
+  return graphiquesLus;
+}
+
+function conditions(r) {
+  return el("section", {}, el("h2", {}, "Conditions de mesure du temps"),
+    el("dl", { class: "machine" }, r.machine.map((m) => el("div", {}, el("dt", {}, m["Élément"]),
+      el("dd", {}, String(m["Valeur"]).replace(/^(\d+)\.(\d) Gio/, "$1,$2 Gio"))))));
+}
+
+// Chaque section a son adresse : #/resultats?section=vitesse. « si » n'appelle un dessin que si ses données sont lues.
+const SECTIONS = {
+  qualite: ["Qualité", (r, si) => [legende(),
+    el("div", { class: "duo" },
+      barres("nDCG@10", "Qualité des dix premiers résultats, de 0 à 1.", r.synthese, "nDCG@10"),
+      barres("Recall@100", "Part des documents pertinents retrouvés dans les cent premiers.", r.synthese, "Recall@100")),
+    si(graphiqueLongueur), tableauComplet(r)]],
+  reglages: ["Réglages", (r, si) => [si(graphiqueAlpha, graphiqueVariantes, graphiqueReranking)]],
+  vitesse: ["Vitesse", (r) => [legende(), graphiqueNuage(r),
+    pointsLatence(r.synthese.map((x) => ligneDe(r.latence, x["Méthode"])).filter(Boolean)), conditions(r)]],
+  tests: ["Tests", (r) => [testsStatistiques(r.tests)]],
+  corpus: ["Corpus", (r, si) => [si(graphiqueDocuments, graphiquePartitions)]],
+};
+let sectionAffichee = null;
+
+async function vueResultats(p, arrivee) {
   const sortie = $("sortie-resultats");
-  if (sortie.querySelector(".bloc")) return;
-  remplir(sortie, silhouettes(5));
+  const section = p.get("section") in SECTIONS ? p.get("section") : "qualite";
+  const menu = $("sections");
+  if (!menu.childElementCount) {
+    remplir(menu, Object.entries(SECTIONS).map(([id, [nom]]) => el("a", { class: "pastille", href: adresse("resultats", { section: id }), "data-section": id }, nom)));
+  }
+  for (const a of menu.children) {
+    if (a.dataset.section === section) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+  // Une section partagée s'ouvre sur son contenu. En changeant de section, le menu reste sous les yeux.
+  const cadrer = () => { if (arrivee ? p.has("section") : menu.getBoundingClientRect().top < 0) menu.scrollIntoView(); };
+  if (sectionAffichee === section) return;
+  const n = ++demandeEnCours;
+  if (!sortie.childElementCount) remplir(sortie, silhouettes(5));
   try {
     const r = await mesures();
+    const g = await donneesGraphiques().catch((e) => e);       // sans ces données, le reste de la page s'affiche quand même
+    if (n !== demandeEnCours) return;
     $("geant").textContent = nombre(ligneDe(r.synthese, config.defaut)["nDCG@10"], 4);
     $("geant-note").textContent = `nDCG@10 du système final sur ${nbTest(r)} requêtes de test, soit ${gain(r)}\u00a0% de plus que BM25. Tous les réglages ont été choisis sur la partition dev.`;
-    remplir(sortie, legende(),
-      el("div", { class: "duo" },
-        barres("nDCG@10", "Qualité des dix premiers résultats, de 0 à 1.", r.synthese, "nDCG@10"),
-        barres("Recall@100", "Part des documents pertinents retrouvés dans les cent premiers.", r.synthese, "Recall@100")),
-      pointsLatence(r.synthese.map((x) => ligneDe(r.latence, x["Méthode"])).filter(Boolean)),
-      tableauComplet(r), testsStatistiques(r.tests),
-      el("section", {}, el("h2", {}, "Conditions de mesure du temps"),
-        el("dl", { class: "machine" }, r.machine.map((m) => el("div", {}, el("dt", {}, m["Élément"]),
-          el("dd", {}, String(m["Valeur"]).replace(/^(\d+)\.(\d) Gio/, "$1,$2 Gio")))))));
-  } catch (e) { $("geant").textContent = "–"; $("geant-note").textContent = "Mesures indisponibles."; remplir(sortie, messageErreur(e)); }
+    const si = (...dessins) => (g instanceof Error ? el("div", { class: "bloc" }, messageErreur(g)) : dessins.map((f) => f(g)));
+    remplir(sortie, SECTIONS[section][1](r, si).flat());
+    sectionAffichee = g instanceof Error ? null : section;
+    annoncer(`Section ${SECTIONS[section][0]}`);
+    cadrer();
+  } catch (e) { if (n !== demandeEnCours) return; sectionAffichee = null; $("geant").textContent = "–"; $("geant-note").textContent = "Mesures indisponibles."; remplir(sortie, messageErreur(e)); }
 }
 
 // --- Paraphrases ---------------------------------------------------------------------------
@@ -499,14 +526,14 @@ const TRIS = {
   hausse: ["Plus forte hausse d’abord", (a, b) => b.ecart - a.ecart],
   nom: ["Ordre alphabétique", (a, b) => a.original.localeCompare(b.original, "en")],
 };
-const filtre = { sens: "", tri: "origine" };
+const filtre = { sens: "", tri: "origine", paire: null };
 const sensDe = (ecart) => (Math.abs(ecart) < 1e-9 ? "stable" : ecart < 0 ? "baisse" : "hausse");
 
 function lignePaire(p, methode, i) {
   const [avant, apres] = p.scores[methode];
   const sens = sensDe(p.ecart);
   const pc = (x) => `${x * 100}%`;
-  return el("li", { class: "paire entre", "data-sens": sens, style: { "--i": i } },
+  return el("li", { class: "paire entre", "data-sens": sens, "data-qid": p.qid, tabindex: "-1", style: { "--i": i } },
     el("div", { class: "termes" }, el("span", { class: "t", lang: "en" }, p.original), el("span", { class: "vers" }, icone("droite"), el("span", { class: "c", lang: "en" }, p.paraphrase)),
       p.remarque && el("p", { class: "note" }, `${p.remarque}.`)),
     el("div", { class: "scores" },
@@ -527,11 +554,22 @@ async function vueParaphrases(p) {
   choix.mp.valeur = p.get("m") ?? choix.mp.valeur;
   filtre.sens = p.get("sens") in SENS ? p.get("sens") : "";
   filtre.tri = p.get("tri") in TRIS ? p.get("tri") : "origine";
+  filtre.paire = p.get("paire");
   if (!paraphrasesLues) {
     remplir(sortie, silhouettes(5));
     try { paraphrasesLues = await appeler("/api/paraphrases"); } catch (e) { remplir(sortie, messageErreur(e)); return; }
   }
   afficherParaphrases();
+  if (filtre.paire) requestAnimationFrame(() => requestAnimationFrame(() => montrerPaire(filtre.paire, "instant")));     // après le tracé
+}
+
+// Amène à la fiche d'une paire, dépliée
+function montrerPaire(qid, behavior) {
+  const fiche = document.querySelector(`.paire[data-qid="${CSS.escape(qid)}"]`);
+  if (!fiche) return;
+  fiche.querySelector("details").open = true;
+  fiche.focus({ preventScroll: true });
+  fiche.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior });
 }
 
 function afficherParaphrases() {
@@ -541,19 +579,23 @@ function afficherParaphrases() {
   const compte = (sens) => paires.filter((p) => !sens || sensDe(p.ecart) === sens).length;
   $("para-note").textContent = `${paires.length} requêtes techniques réécrites en mots simples, évaluées avec les mêmes jugements de pertinence.`;
   const lignes = el("ol", { class: "paires" });
-  const boutons = ["", ...Object.keys(SENS)].map((sens) => el("button", { type: "button", class: "pastille", "data-filtre": sens, onclick: () => { filtre.sens = sens; appliquer(); } },
+  const boutons = ["", ...Object.keys(SENS)].map((sens) => el("button", { type: "button", class: "pastille", "data-filtre": sens, onclick: () => { filtre.sens = sens; filtre.paire = null; appliquer(); } },
     sens && icone(sens), `${sens ? SENS[sens][1] : "Toutes"} (${compte(sens)})`));
-  const tri = el("select", { id: "tri", onchange: () => { filtre.tri = tri.value; appliquer(); } },
+  const tri = el("select", { id: "tri", onchange: () => { filtre.tri = tri.value; filtre.paire = null; appliquer(); } },
     Object.entries(TRIS).map(([v, [nom]]) => el("option", { value: v }, nom)));
   tri.value = filtre.tri;
+  if (!paires.some((p) => p.qid === filtre.paire)) filtre.paire = null;
+  const adresseVue = (paire) => adresse("paraphrases", { m, ...(filtre.sens && { sens: filtre.sens }), ...(filtre.tri !== "origine" && { tri: filtre.tri }), ...(paire && { paire }) });
   const appliquer = () => {
+    // Une paire demandée est toujours visible, même si le filtre l'écartait
+    if (filtre.paire && filtre.sens && sensDe(paires.find((p) => p.qid === filtre.paire).ecart) !== filtre.sens) filtre.sens = "";
     const vues = paires.filter((p) => !filtre.sens || sensDe(p.ecart) === filtre.sens);
     if (TRIS[filtre.tri][1]) vues.sort(TRIS[filtre.tri][1]);
     boutons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filtre === filtre.sens)));
     if (vues.length) remplir(lignes, vues.map((p, i) => lignePaire(p, m, i)));
     else remplir(lignes, el("li", {}, message("Aucune requête ici", "Aucune paraphrase ne correspond à ce filtre avec cette méthode.", "Tout afficher", () => { filtre.sens = ""; appliquer(); })));
     annoncer(pluriel(vues.length, "requête"));
-    history.replaceState(null, "", adresse("paraphrases", { m, ...(filtre.sens && { sens: filtre.sens }), ...(filtre.tri !== "origine" && { tri: filtre.tri }) }));
+    history.replaceState(null, "", adresseVue(filtre.paire));
     memoriser();
   };
   remplir($("sortie-paraphrases"),
@@ -561,6 +603,10 @@ function afficherParaphrases() {
       el("div", { class: "t" }, el("strong", {}, nombre(moyenne["Original"], 3)), el("span", {}, "Terme technique")), icone("droite"),
       el("div", { class: "c" }, el("strong", {}, nombre(moyenne["Paraphrase"], 3)), el("span", {}, "Langage courant")),
       el("p", {}, `nDCG@10 moyen, de 0 à 1. ${moyenne["Baisse"]} requêtes baissent, ${moyenne["Stable"]} rest${moyenne["Stable"] > 1 ? "ent" : "e"} stable${s(moyenne["Stable"])}, ${moyenne["Hausse"]} montent.`)),
+    el("div", { class: "duo" },
+      graphiqueDoubles(paraphrasesLues.sens, paires.length),
+      graphiquePaires(paires, m, (p) => ({ href: adresseVue(p.qid), suivre: () => { cacherBulle(); filtre.paire = p.qid; appliquer(); montrerPaire(p.qid, "smooth"); } }))),
+    el("h2", { class: "titre-liste" }, "Détail des paires"),
     el("div", { class: "outils", role: "group", "aria-label": "Filtrer et trier" }, boutons,
       el("label", { class: "pastille select" }, el("span", { class: "cache" }, "Trier par"), tri, icone("chevron"))),
     lignes);
@@ -614,12 +660,13 @@ function router() {
   for (const a of document.querySelectorAll("nav a")) {
     if (a.dataset.vue === vue) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  if (vueActive !== null) scrollTo(0, 0);
+  const arrivee = vueActive === null;
+  if (!arrivee && !(vue === "resultats" && vueActive === vue)) scrollTo(0, 0);       // changer de section garde la position
   vueActive = vue;
   memoriser();
   document.title = `${$(`h-${vue}`).textContent} · NFCorpus`;
   $("bulle").hidden = true;
-  ({ recherche: vueRecherche, comparaison: vueComparaison, resultats: vueResultats, paraphrases: vueParaphrases })[vue](params);
+  ({ recherche: vueRecherche, comparaison: vueComparaison, resultats: vueResultats, paraphrases: vueParaphrases })[vue](params, arrivee);
 }
 
 async function demarrer() {

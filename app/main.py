@@ -198,6 +198,26 @@ def resultats():
         return erreur(503, f"Fichier de résultats absent : {Path(e.filename).name}. Exécutez B12_partie4.ipynb.")
 
 
+@app.get("/api/graphiques")
+def graphiques():
+    """Données des graphiques ajoutés à la vue Résultats : réglages sur dev, longueur des requêtes, corpus."""
+    try:
+        return {
+            "alpha": lire_csv("resultats_alpha_dev.csv"),
+            "pretraitement": lire_csv("resultats_pretraitement_dev.csv"),
+            "reranking": lire_csv("resultats_reranking_dev.csv"),
+            "longueur": lire_csv("resultats_longueur_requetes.csv"),
+            "effectifs": lire_csv("resultats_corpus_requetes.csv"),
+            "documents": lire_csv("resultats_corpus_longueurs.csv"),
+            "resume": lire_csv("resultats_corpus_resume.csv"),
+            "partitions": lire_csv("resultats_corpus_partitions.csv"),
+            "retenus": {"alpha": r.ALPHA_P2, "alpha_final": r.ALPHA_P3},
+        }
+    except FileNotFoundError as e:
+        return erreur(503, f"Fichier de résultats absent : {Path(e.filename).name}. "
+                           "Exécutez B12_partie4.ipynb, python -m src.figures et python -m src.corpus.")
+
+
 @app.get("/api/paraphrases")
 def paraphrases():
     try:
